@@ -2,6 +2,125 @@
 
 > 정의는 정확한 용어로 적었다. 이름이 다른 분야에서 온 용어는 기원을 함께 적었다. 기원을 알면 용어가 떠오르기 쉽다.
 > 처음 나오는 단계를 함께 적었다.
+> 약어는 문서마다 처음 나올 때 `TTL(Time To Live)`처럼 원래 이름을 붙였다. 아래 "약어 풀이"에 전체 목록이 있다.
+
+## 약어 풀이
+
+### 미션 핵심
+
+| 약어 | 원래 이름 | 뜻 |
+|---|---|---|
+| Redis | REmote DIctionary Server | 원격 사전 서버. "Dictionary"는 키→값 사상(해시맵) |
+| TTL | Time To Live | 데이터가 유효한 남은 시간 |
+| LRU | Least Recently Used | 가장 오래전에 사용한 것 |
+| OOM | Out Of Memory | 메모리 부족 |
+| CLI | Command-Line Interface | 명령줄 인터페이스 (글자로 명령을 입력하는 화면) |
+| REPL | Read-Eval-Print Loop | 읽기 → 평가 → 출력을 반복하는 대화형 실행기 |
+| RESP | REdis Serialization Protocol | Redis 클라이언트·서버가 주고받는 직렬화 형식 |
+| UTF-8 | Unicode Transformation Format - 8-bit | 유니코드 문자를 8비트(1바이트) 단위로 1~4바이트에 담는 인코딩 |
+| maxmemory | maximum memory | 최대 메모리 한도 |
+| Pub/Sub | Publish/Subscribe | 발행/구독 |
+| O (Big-O의 O) | *Ordnung* (독일어) | 차수(증가하는 정도) |
+
+### Redis 명령 이름
+
+| 약어 | 원래 이름 | 뜻 |
+|---|---|---|
+| DEL | delete | 키 삭제 |
+| DBSIZE | database size | 데이터베이스에 있는 키 개수 |
+| CONFIG | configuration | 설정 |
+| INFO | information | 상태 정보 |
+| ERR | error | 에러 응답의 머리말 (`(error) ERR ...`) |
+
+### 자료구조·알고리즘
+
+| 약어 | 원래 이름 | 뜻 |
+|---|---|---|
+| ADT | Abstract Data Type | 추상 자료형 |
+| BST | Binary Search Tree | 이진 탐색 트리 |
+| AVL | Adelson-Velsky and Landis | 1962년에 이 트리를 발표한 두 사람의 성. 높이 균형을 스스로 유지하는 이진 탐색 트리 |
+| DFS | Depth-First Search | 깊이 우선 탐색 |
+| BFS | Breadth-First Search | 너비 우선 탐색 |
+| FIFO | First In, First Out | 먼저 넣은 것이 먼저 나온다 (큐) |
+| LIFO | Last In, First Out | 나중에 넣은 것이 먼저 나온다 (스택) |
+| LFU | Least Frequently Used | 가장 적게 사용한 것 |
+| RPN | Reverse Polish Notation | 역폴란드 표기법 (후위 표기법) |
+| FNV | Fowler-Noll-Vo | 해시 함수를 만든 세 사람의 성 |
+| djb2 | Daniel J. Bernstein의 해시 | 만든 사람 이름 머리글자(djb)를 딴 문자열 해시 함수 |
+| XOR | eXclusive OR | 배타적 논리합 (두 비트가 다르면 1) |
+| deque | double-ended queue | 양쪽 끝에서 넣고 뺄 수 있는 큐 |
+
+### 파이썬 이름
+
+| 약어 | 원래 이름 | 뜻 |
+|---|---|---|
+| `dict` | dictionary | 사전 (키→값 저장) |
+| `int` | integer | 정수 |
+| `str` | string | 문자열 |
+| `len` | length | 길이 |
+| `bool` | boolean | 참/거짓. 수학자 조지 불(George Boole)의 이름에서 왔다 |
+| `float` | floating-point number | 부동소수점 수 |
+| `inf` | infinity | 무한대 |
+| `min` / `max` | minimum / maximum | 최솟값 / 최댓값 |
+| `prev` | previous | 이전 |
+| `arr` | array | 배열 |
+| `tmp` | temporary | 임시 |
+| `cmd` | command | 명령 |
+| `lo` / `hi` | low / high | 아래 경계 / 위 경계 |
+| `def` | define | 함수 정의 |
+| `elif` | else if | 그렇지 않고 만약 |
+| `eval` | evaluate | 평가 (식을 계산) |
+| `ord` | ordinal | 서수. 문자의 순서 번호(유니코드 코드 포인트) |
+| `sys` | system | 시스템 (인터프리터 관련 정보 모듈) |
+| `std` | standard | C++ 표준 라이브러리 이름공간 (`std::vector`) |
+| `heapq` | heap queue | 힙으로 만든 우선순위 큐 모듈 |
+| `functools` | function tools | 함수를 다루는 도구 모듈 |
+| `lru_cache` | Least Recently Used cache | LRU 방식으로 결과를 캐시하는 데코레이터 |
+| `shlex` | shell lexer | 셸 문법을 토큰으로 나누는 어휘 분석기 |
+| `ctypes` | C types | C 언어 자료형을 파이썬에서 다루는 모듈 |
+| `__init__` | initialize | 객체 초기화 메서드 |
+| `__repr__` | representation | 객체를 개발자용 문자열로 나타내기 |
+| `__len__` | length | `len()`이 부르는 메서드 |
+| `__iter__` | iterator | 반복자를 돌려주는 메서드 |
+| `TypeVar` | Type Variable | 타입 변수 (제네릭의 자리 표시자) |
+| `EOFError` | End Of File Error | 입력이 끝났을 때 나는 예외 |
+| `perf_counter` | performance counter | 성능 측정용 고해상도 시계 |
+| docstring | documentation string | 함수·클래스 첫 줄에 쓰는 설명 문자열 |
+| f-string | formatted string literal | `f"..."` 형식의 문자열 |
+| `utf8` | Unicode Transformation Format - 8-bit | 미션 공식 `len(utf8(key))`에서 "UTF-8 바이트로 바꾸기" |
+| CPython | C 언어로 구현한 표준 Python | python.org에서 받는 기본 파이썬 |
+
+### 도구·개발 환경
+
+| 약어 | 원래 이름 | 뜻 |
+|---|---|---|
+| `venv` | virtual environment | 가상환경 |
+| `pip` | Pip Installs Packages | 파이썬 패키지 설치 도구. 이름 안에 자기 이름이 다시 들어가는 재귀 약어 |
+| `pyenv` | Python environment | 파이썬 버전 관리 도구 |
+| PEP | Python Enhancement Proposal | 파이썬 개선 제안서 |
+| PR | Pull Request | 내 브랜치 변경을 합쳐 달라는 요청 |
+| VS Code | Visual Studio Code | 마이크로소프트의 코드 편집기 |
+| AI | Artificial Intelligence | 인공지능 |
+
+### 컴퓨터 일반
+
+| 약어 | 원래 이름 | 뜻 |
+|---|---|---|
+| CPU | Central Processing Unit | 중앙 처리 장치 |
+| RAM | Random Access Memory | 주기억장치. 어느 위치든 같은 시간에 접근 가능 |
+| EOF | End Of File | 입력(파일)의 끝 |
+| ASCII | American Standard Code for Information Interchange | 미국 정보 교환 표준 부호 (영문·숫자 128자) |
+| UTC | Coordinated Universal Time | 협정 세계시. 영어 순서(CUT)와 프랑스어 순서(TUC) 사이에서 정한 표기 |
+| NTP | Network Time Protocol | 네트워크로 시계를 맞추는 규약 |
+| IP | Internet Protocol | 인터넷 프로토콜 |
+| DNS | Domain Name System | 도메인 이름을 IP 주소로 바꾸는 체계 |
+| RFC | Request for Comments | 인터넷 표준 문서 |
+| IBM | International Business Machines | 미국 컴퓨터 회사 |
+| HP | Hewlett-Packard | 창업자 두 사람(휴렛, 패커드)의 성을 딴 회사 |
+| PARC | Palo Alto Research Center | 제록스(Xerox)의 연구소 |
+| SRP | Single Responsibility Principle | 단일 책임 원칙 |
+| SOLID | Single responsibility, Open-closed, Liskov substitution, Interface segregation, Dependency inversion | 객체지향 설계 원칙 다섯 개의 머리글자 |
+| vs | versus | 라틴어 "~에 맞서". 비교 대상 둘을 나란히 놓을 때 |
 
 ## 저장소·Redis
 

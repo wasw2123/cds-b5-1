@@ -21,7 +21,7 @@
 - [ ] 테스트 도구 선택 (decisions.md)
 
 ### Step 1. 이중 연결 리스트 → [가이드](steps/step1-doubly-linked-list.md)
-- [ ] 노드 (`prev`, `next`, `data`)
+- [ ] 노드 (`prev`(previous), `next`, `data`)
 - [ ] `insert_front`, `insert_back`
 - [ ] `remove_front`, `remove_back`
 - [ ] `remove_node`, `move_to_front`
@@ -37,21 +37,21 @@
 - [ ] 셀프 체크 질문 답변
 
 ### Step 3. 저장소 + String 명령어 → [가이드](steps/step3-store-and-string-commands.md)
-- [ ] SET / GET / DEL / EXISTS / DBSIZE / KEYS
+- [ ] SET / GET / DEL(delete) / EXISTS / DBSIZE(database size) / KEYS
 - [ ] 출력 형식 (`OK`, `(nil)`, `(integer) N`, `"value"`, 배열)
 - [ ] 만료 확인이 들어갈 자리 마련
 - [ ] 테스트
 
-### Step 4. CLI → [가이드](steps/step4-cli.md)
+### Step 4. CLI(Command-Line Interface) → [가이드](steps/step4-cli.md)
 - [ ] `mini-redis> ` 프롬프트, `exit`/`quit`
 - [ ] 큰따옴표 파싱
-- [ ] 에러 문구 (unknown, wrong number + 정수 파싱 함수. OOM은 Step 5)
+- [ ] 에러 문구 (unknown, wrong number + 정수 파싱 함수. OOM(Out Of Memory)은 Step 5)
 - [ ] Ctrl+D / Ctrl+C 처리
 - [ ] 테스트
 
-### Step 5. 메모리 + LRU → [가이드](steps/step5-memory-and-lru.md)
-- [ ] `CONFIG SET maxmemory`, `INFO memory`
-- [ ] used_memory (UTF-8 바이트)
+### Step 5. 메모리 + LRU(Least Recently Used) → [가이드](steps/step5-memory-and-lru.md)
+- [ ] `CONFIG SET maxmemory`(`CONFIG` = configuration, `maxmemory` = maximum memory), `INFO memory`(`INFO` = information)
+- [ ] used_memory (UTF-8(Unicode Transformation Format - 8-bit) 바이트)
 - [ ] LRU 순서 갱신 (SET, GET 성공)
 - [ ] 초과 시 LRU 제거 + `evicted_keys`
 - [ ] 단일 엔트리 OOM
@@ -63,7 +63,7 @@
 - [ ] `(expire_at, key)` 요소
 - [ ] 테스트 (무작위 비교, 힙 속성 검사)
 
-### Step 7. TTL → [가이드](steps/step7-ttl.md)
+### Step 7. TTL(Time To Live) → [가이드](steps/step7-ttl.md)
 - [ ] `EXPIRE`, `TTL`
 - [ ] 키 기반 명령 전 만료 확인
 - [ ] 엣지 케이스 4개
@@ -100,13 +100,13 @@
 - [ ] 레벨 순회에 직접 만든 큐 사용
 - [ ] 힙 배열 → 트리 → 레벨 순회 = 배열 순서 테스트
 
-#### 보너스 4. BST → [가이드](steps/bonus4-bst.md)
+#### 보너스 4. BST(Binary Search Tree) → [가이드](steps/bonus4-bst.md)
 - [ ] insert / search / delete (자식 0·1·2개, 루트)
 - [ ] 중위 순회 = 정렬 결과
 - [ ] 무작위 삽입·삭제 비교 테스트 + BST 속성 검사
-- [ ] 정렬 입력 vs 무작위 입력 높이 측정
+- [ ] 정렬 입력 vs(versus) 무작위 입력 높이 측정
 
-#### 보너스 5. Pub/Sub → [가이드](steps/bonus5-pubsub.md)
+#### 보너스 5. Pub/Sub(Publish/Subscribe) → [가이드](steps/bonus5-pubsub.md)
 - [ ] decisions.md에 새 명령 표와 설계 이유
 - [ ] `SUBSCRIBE`, `PUBLISH` (`(integer) N` 수신자 수)
 - [ ] 구독자별 메시지 큐, 보낸 순서대로 확인

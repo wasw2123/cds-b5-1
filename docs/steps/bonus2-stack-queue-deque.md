@@ -4,7 +4,7 @@
 > - 원문: "스택/큐/덱의 개념을 조사하고 `STACK_QUEUE_DEQUE.md`로 문서화한다. Pub/Sub(보너스 5)나 커맨드 히스토리 같은 큐 기반 기능의 기반이 된다."
 > - 결과물은 **문서**다. 구현은 필수가 아니다 (아래 "선택 구현" 참고).
 > - 문서 위치는 미션이 정하지 않았다. 프로젝트 루트나 `docs/`에 두고 decisions.md에 적는다.
-> - 금지: 선택 구현을 한다면 `collections.deque`를 쓰지 않는다.
+> - 금지: 선택 구현을 한다면 `collections.deque`(`deque` = double-ended queue)를 쓰지 않는다.
 
 ---
 
@@ -20,7 +20,7 @@
 ## 사전 지식
 
 ### 자가 진단 질문
-1. "추상 자료형(ADT)"과 "자료구조"는 어떻게 다른가?
+1. "추상 자료형(ADT, Abstract Data Type)"과 "자료구조"는 어떻게 다른가?
 2. 스택과 큐는 각각 어느 쪽에서 넣고 어느 쪽에서 빼는가?
 3. 파이썬 `list`로 큐를 만들 때 `pop(0)`의 시간 복잡도는?
 4. 스택 두 개로 큐를 만들 수 있는가?
@@ -33,8 +33,8 @@
 ### 2) 세 가지 ADT
 | ADT | 규칙 | 핵심 연산 | 용어 기원 |
 |---|---|---|---|
-| 스택 (stack) | LIFO: 나중에 넣은 것이 먼저 나온다 | push, pop, peek | 1955년 바우어(F. L. Bauer)와 자멜존(K. Samelson)이 *Operationskeller*(연산용 지하 저장고)라는 개념을 제안하고, 1957년 *Kellerprinzip*(지하 저장고 원리) 특허를 출원했다. stack은 "포개 쌓은 더미" |
-| 큐 (queue) | FIFO: 먼저 넣은 것이 먼저 나온다 | enqueue, dequeue, front | 프랑스어 *queue*(꼬리, 줄). 라틴어 *cauda*(꼬리)에서 옴 |
+| 스택 (stack) | LIFO(Last In, First Out): 나중에 넣은 것이 먼저 나온다 | push, pop, peek | 1955년 바우어(F. L. Bauer)와 자멜존(K. Samelson)이 *Operationskeller*(연산용 지하 저장고)라는 개념을 제안하고, 1957년 *Kellerprinzip*(지하 저장고 원리) 특허를 출원했다. stack은 "포개 쌓은 더미" |
+| 큐 (queue) | FIFO(First In, First Out): 먼저 넣은 것이 먼저 나온다 | enqueue, dequeue, front | 프랑스어 *queue*(꼬리, 줄). 라틴어 *cauda*(꼬리)에서 옴 |
 | 덱 (deque) | 양쪽 끝 모두에서 넣고 뺄 수 있다 | push/pop front, push/pop back | double-ended queue의 줄임말. 커누스(Knuth)는 E. J. 슈웨페(Schweppe)가 붙인 이름이라고 적었다 |
 
 - LIFO = Last In First Out, FIFO = First In First Out.
@@ -46,8 +46,8 @@
 - **스택 두 개로 만든 큐**: 넣는 스택과 빼는 스택을 두고, 빼는 스택이 비면 넣는 스택을 통째로 옮긴다. 각 원소는 최대 한 번 옮겨지므로 분할 상환 O(1).
 
 ### 4) 쓰이는 곳
-- 스택: 함수 호출 스택(call stack), 실행 취소(undo), 괄호 짝 검사, 깊이 우선 탐색(DFS)
-- 큐: 작업 대기열, 메시지 큐, 너비 우선 탐색(BFS), 프린터 대기열
+- 스택: 함수 호출 스택(call stack), 실행 취소(undo), 괄호 짝 검사, 깊이 우선 탐색(DFS, Depth-First Search)
+- 큐: 작업 대기열, 메시지 큐, 너비 우선 탐색(BFS, Breadth-First Search), 프린터 대기열
 - 덱: 양 끝 작업이 모두 필요한 곳 (최근 N개 기록 유지, 슬라이딩 윈도우 최댓값)
 
 ---
@@ -107,7 +107,7 @@
 <details>
 <summary>힌트 1: 실험 설계</summary>
 
-"파이썬 `list`의 `pop(0)`과 `pop()`"을 원소 1만 / 10만 / 100만 개에서 각각 1,000번씩 실행한 시간을 `time.perf_counter()`로 잰다. 원소 수가 10배가 될 때 시간이 거의 그대로인 쪽과 약 10배가 되는 쪽을 표로 적는다. 같은 실험을 내 이중 연결 리스트의 `remove_front`로도 해 본다.
+"파이썬 `list`의 `pop(0)`과 `pop()`"을 원소 1만 / 10만 / 100만 개에서 각각 1,000번씩 실행한 시간을 `time.perf_counter()`(`perf_counter` = performance counter)로 잰다. 원소 수가 10배가 될 때 시간이 거의 그대로인 쪽과 약 10배가 되는 쪽을 표로 적는다. 같은 실험을 내 이중 연결 리스트의 `remove_front`로도 해 본다.
 </details>
 
 <details>
@@ -127,7 +127,7 @@ Step 1의 메서드 이름을 왼쪽에, 덱 연산을 오른쪽에 적는다. `
 ## 선택 구현 (미션 범위 밖, 하면 decisions.md에 기록)
 
 - 내 이중 연결 리스트를 감싼 `Stack`, `Queue` 클래스. 보너스 3(레벨 순회)과 보너스 5(메시지 버퍼)에서 바로 쓸 수 있다.
-- 커맨드 히스토리: REPL에서 입력한 명령을 최근 N개까지 기억하는 기능 (예: `HISTORY` 명령). 최근 N개만 유지하려면 어느 쪽에 넣고 어느 쪽에서 버려야 하는가?
+- 커맨드 히스토리: REPL(Read-Eval-Print Loop)에서 입력한 명령을 최근 N개까지 기억하는 기능 (예: `HISTORY` 명령). 최근 N개만 유지하려면 어느 쪽에 넣고 어느 쪽에서 버려야 하는가?
 
 ---
 

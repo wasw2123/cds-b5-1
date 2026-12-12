@@ -6,7 +6,7 @@
 ## 작성 규칙
 
 - 결정마다 **무엇을 / 왜 / 다른 선택지**를 적는다.
-- 실제 Redis 동작을 참고했다면 출처(redis.io 문서 주소)를 적는다. 실제 Redis와 다르게 정했다면 그 이유도 적는다.
+- 실제 Redis(REmote DIctionary Server) 동작을 참고했다면 출처(redis.io 문서 주소)를 적는다. 실제 Redis와 다르게 정했다면 그 이유도 적는다.
 - 결정을 바꾸면 기존 줄을 지우지 말고 "변경: 날짜, 이유"를 덧붙인다.
 
 ## 결정 템플릿
@@ -46,8 +46,8 @@
 
 ### 명령어·출력 (Step 3, 4)
 - [ ] 명령어 대소문자를 구분할까? (`set` = `SET`?)
-- [ ] 에러 메시지의 `'<cmd>'`에는 입력한 그대로를 넣을까, 대문자로 바꿔 넣을까?
-- [ ] `DEL`, `EXISTS`가 키 여러 개를 받게 할까? (미션은 키 1개만 명시)
+- [ ] 에러 메시지의 `'<cmd>'`(`cmd` = command)에는 입력한 그대로를 넣을까, 대문자로 바꿔 넣을까?
+- [ ] `DEL`(delete), `EXISTS`가 키 여러 개를 받게 할까? (미션은 키 1개만 명시)
 - [ ] `KEYS`에 인자가 붙으면? (`KEYS *`)
 - [ ] `SET key value extra`처럼 인자가 많으면?
 - [ ] 닫히지 않은 따옴표(`SET a "abc`)는 어떻게 처리할까?
@@ -58,13 +58,13 @@
 - [ ] 정수 파싱을 얼마나 엄격하게 할까? (`"+5"`, `" 12 "`, `"1_000"`, `"٣"`(아라비아-인도 숫자 3, U+0663)을 받아들일까?)
 - [ ] 정수 범위 제한을 둘까? (예: 64비트 부호 있는 정수)
 
-### 메모리·LRU (Step 5)
+### 메모리·LRU(Least Recently Used) (Step 5)
 - [ ] LRU 리스트의 어느 쪽 끝을 "가장 최근 사용"으로 할까?
-- [ ] SET, GET 말고 다른 명령(EXISTS, EXPIRE, TTL)도 LRU를 갱신할까?
-- [ ] 기존 키를 덮어쓰는 SET이 OOM이면 기존 값은 남길까?
-- [ ] `CONFIG SET maxmemory`로 한도를 현재 사용량보다 낮추면 즉시 제거할까, 다음 SET 때 제거할까?
+- [ ] SET, GET 말고 다른 명령(EXISTS, EXPIRE, TTL(Time To Live))도 LRU를 갱신할까?
+- [ ] 기존 키를 덮어쓰는 SET이 OOM(Out Of Memory)이면 기존 값은 남길까?
+- [ ] `CONFIG SET maxmemory`(`CONFIG` = configuration, `maxmemory` = maximum memory)로 한도를 현재 사용량보다 낮추면 즉시 제거할까, 다음 SET 때 제거할까?
 - [ ] `CONFIG SET maxmemory -5`는 어떤 에러로 처리할까?
-- [ ] `INFO`(인자 없음), `INFO server`처럼 다른 인자는 어떻게 처리할까?
+- [ ] `INFO`(information, 인자 없음), `INFO server`처럼 다른 인자는 어떻게 처리할까?
 - [ ] `CONFIG SET`의 다른 설정 이름(`CONFIG SET foo 1`)은 어떻게 처리할까?
 
 ### TTL (Step 7)

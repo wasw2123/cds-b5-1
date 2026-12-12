@@ -1,7 +1,7 @@
 # Step 8. 통합 점검 + 과제 목표 설명 연습
 
 > **미션 리마인더**
-> - 최종 결과물: 명령어 10개(SET, GET, DEL, EXISTS, DBSIZE, KEYS, CONFIG SET maxmemory, INFO memory, EXPIRE, TTL) + REPL이 정상 동작하는 Mini Redis 1개
+> - 최종 결과물: 명령어 10개(SET, GET, DEL(delete), EXISTS, DBSIZE(database size), KEYS, CONFIG(configuration) SET maxmemory(maximum memory), INFO(information) memory, EXPIRE, TTL(Time To Live)) + REPL(Read-Eval-Print Loop)이 정상 동작하는 Mini Redis 1개
 > - 평가: "실제 실행 예시는 달라도 되지만, 평가를 위해 **최대한 이해하기 쉬운 형태로** 개발한다."
 > - 과제 목표 4개를 **스스로 설명**할 수 있어야 한다.
 > - 전체 요구사항: [00-cheatsheet.md](../00-cheatsheet.md)
@@ -36,7 +36,7 @@ grep -rnE '\bdict\b|\bset\(|frozenset|collections|heapq|lru_cache|\bhash\(' mini
 grep -rn '{' mini_redis/
 ```
 
-- 두 번째 명령은 중괄호가 있는 줄을 모두 찾는다. `dict`·`set` 리터럴(`{}`, `{"a": 1}`, `{1, 2}`)과 컴프리헨션은 `return` 문이나 함수 인자 안에도 올 수 있어서 대입문만 찾으면 놓친다. f-string·docstring의 중괄호는 눈으로 걸러 낸다.
+- 두 번째 명령은 중괄호가 있는 줄을 모두 찾는다. `dict`(dictionary)·`set` 리터럴(`{}`, `{"a": 1}`, `{1, 2}`)과 컴프리헨션은 `return` 문이나 함수 인자 안에도 올 수 있어서 대입문만 찾으면 놓친다. f-string(formatted string literal)·docstring(documentation string)의 중괄호는 눈으로 걸러 낸다.
 - `list`를 `in`이나 `.index()`로 키 검색에 쓰고 있지 않은지도 확인한다.
 - 각 자료구조가 별도 파일인지, 핵심 클래스·함수에 docstring이 있는지 확인한다.
 
@@ -45,7 +45,7 @@ grep -rn '{' mini_redis/
 긴 무작위 명령 시퀀스(SET/GET/DEL/EXPIRE/시계 이동/CONFIG SET을 섞어 수천 번)를 실행하면서 매 명령 뒤에 다음을 검사하는 테스트를 하나 만들어 본다.
 
 1. used_memory = 현재 키들의 바이트 합 (처음부터 다시 계산한 값과 비교)
-2. 해시맵 키 개수 = LRU 리스트 노드 개수 = DBSIZE 결과
+2. 해시맵 키 개수 = LRU(Least Recently Used) 리스트 노드 개수 = DBSIZE 결과
 3. maxmemory > 0이면 SET 직후 used_memory ≤ maxmemory (CONFIG SET으로 한도를 낮출 때 즉시 제거하기로 정했다면 CONFIG SET 직후에도)
 4. 만료 시각이 지난 키가 KEYS에 없음
 5. LRU 리스트를 앞→뒤, 뒤→앞으로 순회한 결과가 서로 뒤집은 관계
@@ -54,7 +54,7 @@ grep -rn '{' mini_redis/
 
 ## 4. 성능 실측 (선택, 설명할 때 근거가 된다)
 
-`time.perf_counter()`로 키 1,000 / 10,000 / 100,000개 상태에서 다음을 각각 1만 번 실행한 시간을 잰다.
+`time.perf_counter()`(`perf_counter` = performance counter)로 키 1,000 / 10,000 / 100,000개 상태에서 다음을 각각 1만 번 실행한 시간을 잰다.
 
 | 연산 | 기대 | 1,000 | 10,000 | 100,000 |
 |---|---|---|---|---|
@@ -82,7 +82,7 @@ grep -rn '{' mini_redis/
 
 1. [explanations.md](../explanations.md)의 목표 1~4를 코드를 보면서 쓴다.
 2. 코드를 보지 않고 목표마다 2분 안에 말로 설명해 본다. 막히는 곳이 아직 이해가 덜 된 곳이다.
-3. AI에게 이해도 점검을 받는다: `mini redis 프로젝트 이해도 점검해 줘`
+3. AI(Artificial Intelligence)에게 이해도 점검을 받는다: `mini redis 프로젝트 이해도 점검해 줘`
 4. 점검에서 보완이 필요하다고 나온 개념을 progress.md에 적고, 해당 단계 문서의 사전 지식을 다시 읽는다.
 
 ---

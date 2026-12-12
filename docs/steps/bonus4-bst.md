@@ -1,10 +1,10 @@
-# 보너스 4. 이진 탐색 트리 (BST)
+# 보너스 4. 이진 탐색 트리 (BST, Binary Search Tree)
 
 > **미션 리마인더**
 > - 원문: "BST 삽입/탐색/삭제 및 중위 순회 정렬 결과를 구현한다. 추후 '키 정렬/범위 조회' 같은 확장 기능의 기반이 된다."
 > - 필수: insert, search, delete, 중위 순회로 정렬된 결과
 > - 보너스 3의 노드 구조와 중위 순회를 재사용할 수 있다.
-> - 제약: 별도 파일, docstring. `dict`, `set` 금지.
+> - 제약: 별도 파일, docstring(documentation string). `dict`(dictionary), `set` 금지.
 > - Mini Redis에 연결(예: 정렬된 KEYS)하는 것은 미션 범위 밖이다. 하려면 decisions.md에 설계를 적는다.
 
 ---
@@ -43,9 +43,9 @@
 - 탐색·삽입·삭제는 루트에서 잎 방향으로 한 경로만 내려가므로 O(높이)다.
 - 균형 잡힌 트리의 높이는 약 log₂ n이지만, **정렬된 순서로 넣으면** 한쪽으로만 자라 높이가 n-1이 된다. 이때는 연결 리스트와 같아서 O(n)이다.
 - 높이를 log n으로 유지하도록 회전(rotation)하는 트리를 **균형 이진 탐색 트리**라 한다.
-  - AVL 트리: 1962년 아델손-벨스키(Adelson-Velsky)와 란디스(Landis)가 발표. 이름은 두 사람 이름의 머리글자다.
-  - 레드-블랙 트리: 1972년 바이어(R. Bayer)가 대칭 이진 B-트리(symmetric binary B-tree)로 먼저 제안했고, 1978년 기바스(Guibas)와 세지윅(Sedgewick)이 빨강·검정 두 색 규칙으로 다시 정리하며 이 이름을 붙였다. 세지윅은 당시 Xerox PARC에서 쓰던 컬러 레이저 프린터에서 빨간색이 가장 잘 나와 이 색을 골랐다고 밝혔다.
-  - 참고: 실제 Redis의 Sorted Set은 균형 트리 대신 스킵 리스트(skip list)를 쓴다. 스킵 리스트는 1990년 윌리엄 퓨(William Pugh)가 발표한 확률적 자료구조로, 정렬된 연결 리스트 위에 원소를 건너뛰는(skip) 상위 층 연결을 무작위로 얹은 것이다. Redis는 멤버 → 점수 조회를 위한 해시 테이블도 함께 둔다. 원소가 적을 때는 압축 배열인 listpack(Redis 7.0 이전은 ziplist)을 쓴다.
+  - AVL(Adelson-Velsky and Landis, 만든 두 사람의 성) 트리: 1962년 아델손-벨스키(Adelson-Velsky)와 란디스(Landis)가 발표. 이름은 두 사람 이름의 머리글자다.
+  - 레드-블랙 트리: 1972년 바이어(R. Bayer)가 대칭 이진 B-트리(symmetric binary B-tree)로 먼저 제안했고, 1978년 기바스(Guibas)와 세지윅(Sedgewick)이 빨강·검정 두 색 규칙으로 다시 정리하며 이 이름을 붙였다. 세지윅은 당시 Xerox PARC(Palo Alto Research Center)에서 쓰던 컬러 레이저 프린터에서 빨간색이 가장 잘 나와 이 색을 골랐다고 밝혔다.
+  - 참고: 실제 Redis(REmote DIctionary Server)의 Sorted Set은 균형 트리 대신 스킵 리스트(skip list)를 쓴다. 스킵 리스트는 1990년 윌리엄 퓨(William Pugh)가 발표한 확률적 자료구조로, 정렬된 연결 리스트 위에 원소를 건너뛰는(skip) 상위 층 연결을 무작위로 얹은 것이다. Redis는 멤버 → 점수 조회를 위한 해시 테이블도 함께 둔다. 원소가 적을 때는 압축 배열인 listpack(Redis 7.0 이전은 ziplist)을 쓴다.
 
 ### 3) 해시맵과 BST 비교
 | | 해시맵 (Step 2) | BST (균형 잡혔을 때) |
@@ -69,7 +69,7 @@
 4. 노드에 부모 참조(`parent`)를 둘까? 두면 무엇이 쉬워지고 무엇을 더 관리해야 하나?
 5. delete는 무엇을 돌려줄까? 없는 키를 지우면?
 6. 자식 2개인 노드를 지울 때 중위 후속자(successor)와 중위 선행자(predecessor) 중 무엇을 쓸까?
-7. (선택) 범위 조회 `range(lo, hi)`를 만든다면 어떤 서브트리를 건너뛸 수 있나?
+7. (선택) 범위 조회 `range(lo, hi)`(`lo` = low, `hi` = high)를 만든다면 어떤 서브트리를 건너뛸 수 있나?
 
 ---
 
@@ -111,7 +111,7 @@
 - 정렬된 키 수천 개를 넣고 재귀 구현이 `RecursionError`로 죽는다.
 - `"user:10" < "user:2"`를 버그로 보고 비교 로직을 고친다.
 - 후속자가 지울 노드의 **바로 오른쪽 자식**인 경우(오른쪽 자식에게 왼쪽 자식이 없어서 그 자식 자신이 후속자)를 일반 경우와 같은 코드로 처리하다 연결이 끊긴다.
-- BST 검사 함수의 범위 초기값을 `float("inf")`로 두면 문자열 키와 비교할 때 `TypeError`가 난다. "아직 범위 제한 없음"을 어떻게 표현할지 정한다.
+- BST 검사 함수의 범위 초기값을 `float("inf")`(`float` = floating-point number, `inf` = infinity)로 두면 문자열 키와 비교할 때 `TypeError`가 난다. "아직 범위 제한 없음"을 어떻게 표현할지 정한다.
 
 ---
 
@@ -133,4 +133,4 @@
 - [ ] 정렬된 입력에서 BST가 O(n)이 되는 이유와 균형 트리의 필요성을 설명할 수 있다
 - [ ] 해시맵 대신 BST를 쓸 만한 상황을 말할 수 있다
 
-← [보너스 3](bonus3-binary-tree.md) · 다음: [보너스 5. Pub/Sub](bonus5-pubsub.md)
+← [보너스 3](bonus3-binary-tree.md) · 다음: [보너스 5. Pub/Sub(Publish/Subscribe)](bonus5-pubsub.md)

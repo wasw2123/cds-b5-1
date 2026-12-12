@@ -1,6 +1,9 @@
 # 미션 원문
 
 > 해석이 헷갈리면 이 문서가 최종 기준이다. 요약본은 [00-cheatsheet.md](00-cheatsheet.md).
+>
+> 아래 원문은 받은 그대로 두었다. 원문에 나오는 약어의 원래 이름은 다음과 같다 (전체 목록은 [glossary.md](glossary.md)의 "약어 풀이").
+> Redis(REmote DIctionary Server), TTL(Time To Live), LRU(Least Recently Used), OOM(Out Of Memory), CLI(Command-Line Interface), REPL(Read-Eval-Print Loop), BST(Binary Search Tree), Pub/Sub(Publish/Subscribe), DEL(delete), DBSIZE(database size), CONFIG(configuration), INFO(information), ERR(error), maxmemory(maximum memory), `dict`(dictionary), `prev`(previous), docstring(documentation string)
 
 # 정보를 엄청 빠르게 찾아주는 작은 저장소 만들기
 

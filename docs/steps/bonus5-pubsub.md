@@ -1,12 +1,12 @@
-# 보너스 5. Pub/Sub (`PUBLISH`, `SUBSCRIBE`)
+# 보너스 5. Pub/Sub(Publish/Subscribe) (`PUBLISH`, `SUBSCRIBE`)
 
 > **미션 리마인더**
 > - 원문: "`PUBLISH`, `SUBSCRIBE` 명령어를 추가하고 채널 기반 메시징을 구현한다. 구현한 연결 리스트를 메시지 큐(구독자별 버퍼 등)로 재활용할 수 있다."
 > - 필수: `PUBLISH`, `SUBSCRIBE` 명령 + 채널 기반 메시지 전달
 > - 재사용 권장: 이중 연결 리스트(Step 1)를 구독자별 메시지 큐로, 해시맵(Step 2)을 채널 목록으로
-> - 제약: `dict`, `set`, `collections` 금지. 네트워크·멀티스레딩 없음 (CLI 하나뿐)
+> - 제약: `dict`(dictionary), `set`, `collections` 금지. 네트워크·멀티스레딩 없음 (CLI(Command-Line Interface) 하나뿐)
 > - 에러 출력은 기존 표준을 따른다 (인자 개수 에러 등). 새로 만드는 명령·출력 형식은 decisions.md에 적는다.
-> - 기존 명령(SET, GET, DBSIZE, KEYS, INFO memory …)의 동작을 바꾸면 안 된다.
+> - 기존 명령(SET, GET, DBSIZE(database size), KEYS, INFO(information) memory …)의 동작을 바꾸면 안 된다.
 
 ---
 
@@ -25,7 +25,7 @@
 
 ### 자가 진단 질문
 1. 발행·구독(publish/subscribe) 패턴에서 발행자는 구독자를 알고 있는가?
-2. 실제 Redis에서 아무도 구독하지 않은 채널에 PUBLISH하면 메시지는 어떻게 되나?
+2. 실제 Redis(REmote DIctionary Server)에서 아무도 구독하지 않은 채널에 PUBLISH하면 메시지는 어떻게 되나?
 3. 실제 Redis에서 `SUBSCRIBE`를 실행한 클라이언트는 그다음에 `SET` 같은 일반 명령을 쓸 수 있나? (기본 프로토콜 RESP2 기준)
 4. 우리 CLI는 연결이 하나뿐이다. "구독자"는 무엇으로 표현할 수 있을까?
 
@@ -39,7 +39,7 @@
 - `SUBSCRIBE channel [channel ...]`: 그 연결을 **구독 모드**로 바꾼다. 기본 프로토콜(RESP2)에서는 구독 모드인 연결이 구독 관련 명령(SUBSCRIBE, UNSUBSCRIBE, PING 등 일부)만 쓸 수 있고, 메시지가 오기를 기다린다. (RESP3에서는 메시지가 별도의 push 메시지로 오기 때문에 같은 연결에서 일반 명령도 쓸 수 있다.)
 - `PUBLISH channel message`: 메시지를 받은 구독자 수를 정수로 돌려준다.
 - 메시지는 **저장되지 않는다.** 그 순간 구독 중인 연결에만 전달되고, 구독자가 없거나 연결이 끊긴 구독자는 메시지를 잃는다 (보내고 잊기, fire-and-forget. 최대 한 번 전달, at-most-once). 메시지를 저장해 두고 나중에 읽게 하려면 Redis는 Streams라는 다른 기능을 쓴다.
-- 구독자가 메시지를 너무 늦게 읽어 출력 버퍼가 `client-output-buffer-limit pubsub`의 hard limit을 넘거나, soft limit을 정해진 시간 동안 넘은 채로 있으면 Redis는 그 연결을 끊는다.
+- 구독자가 메시지를 너무 늦게 읽어 출력 버퍼가 `client-output-buffer-limit pubsub`(`pubsub` = publish/subscribe)의 hard limit을 넘거나, soft limit을 정해진 시간 동안 넘은 채로 있으면 Redis는 그 연결을 끊는다.
 - `redis-cli`에서 구독자가 받은 메시지는 `1) "message"`, `2) "채널"`, `3) "내용"` 같은 배열로 표시된다.
 
 ### 3) 우리 환경의 제약
@@ -122,7 +122,7 @@
 - 구독자 없는 채널에 PUBLISH → `(integer) 0`, 어떤 버퍼에도 메시지 없음
 - 구독자 2명이 같은 채널 구독 → PUBLISH → `(integer) 2`, 두 버퍼에 같은 메시지 1개씩
 - 한 구독자가 채널 2개 구독 → 각 채널에 PUBLISH → 그 구독자 버퍼에 2개, 보낸 순서대로
-- 메시지 3개 PUBLISH → 확인 결과가 보낸 순서와 같음 (FIFO)
+- 메시지 3개 PUBLISH → 확인 결과가 보낸 순서와 같음 (FIFO, First In, First Out)
 - 같은 채널 두 번 SUBSCRIBE → PUBLISH 수신자 수 1, 메시지 1개
 - 메시지 확인을 두 번 → decisions.md 정책대로 (두 번째는 비어 있는지 등)
 - 공백 있는 메시지 `"hello world"`가 한 메시지로 전달

@@ -1,21 +1,21 @@
 # Step 3. 저장소 엔진 + String 명령어 6개
 
 > **미션 리마인더**
-> - 요구사항 4-2: String 명령어 6개를 Redis 스타일 출력으로 만든다.
+> - 요구사항 4-2: String 명령어 6개를 Redis(REmote DIctionary Server) 스타일 출력으로 만든다.
 >
 >   | 명령 | 성공 | 실패·없음 |
 >   |---|---|---|
->   | `SET key value` | `OK` | (Step 5에서 OOM) |
+>   | `SET key value` | `OK` | (Step 5에서 OOM(Out Of Memory)) |
 >   | `GET key` | `"value"` | `(nil)` |
->   | `DEL key` | `(integer) 1` | `(integer) 0` |
+>   | `DEL key`(`DEL` = delete) | `(integer) 1` | `(integer) 0` |
 >   | `EXISTS key` | `(integer) 1` | `(integer) 0` |
->   | `DBSIZE` | `(integer) N` | |
+>   | `DBSIZE`(database size) | `(integer) N` | |
 >   | `KEYS` | `1. "a"` 형식 목록 | `(empty array)` 등 |
 >
 > - 공통 규칙: 키 기반 명령어는 실행 전 **만료 여부를 먼저 확인**한다 (Step 7에서 채운다. 이번 단계는 자리만 만든다).
-> - 나중에 붙을 것: SET/GET 성공 시 LRU 갱신(Step 5), SET 덮어쓰기 시 TTL 초기화(Step 7), DEL 시 LRU·TTL 구조에서도 제거(Step 5, 7).
+> - 나중에 붙을 것: SET/GET 성공 시 LRU(Least Recently Used) 갱신(Step 5), SET 덮어쓰기 시 TTL(Time To Live) 초기화(Step 7), DEL 시 LRU·TTL 구조에서도 제거(Step 5, 7).
 > - 이 단계는 **LRU·TTL·메모리 없이** 기본 동작만 만든다.
-> - 금지: 명령어 이름 → 처리 함수 연결을 `dict`로 하는 것도 `dict` 사용이다.
+> - 금지: 명령어 이름 → 처리 함수 연결을 `dict`(dictionary)로 하는 것도 `dict` 사용이다.
 
 ---
 
@@ -32,7 +32,7 @@
 ## 사전 지식
 
 ### 자가 진단 질문
-1. `isinstance(True, int)`의 결과는? 그것이 출력 함수에서 왜 문제가 될 수 있나?
+1. `isinstance(True, int)`(`int` = integer)의 결과는? 그것이 출력 함수에서 왜 문제가 될 수 있나?
 2. 명령어 이름으로 처리 함수를 고를 때 `dict` 없이 할 수 있는 방법 2가지는?
 3. "로직 계층"과 "표현 계층"을 나누면 무엇이 좋아지나?
 
@@ -48,12 +48,12 @@
 - **출력(formatter) 계층**: 결과를 `(integer) 1` 같은 문자열로 바꾼다.
 - 나누면 좋은 점: store는 파이썬 값으로 테스트할 수 있고, 출력 형식을 바꿔도 store 테스트는 그대로다.
 
-### 3) 파이썬에서 `bool`은 `int`의 하위 타입이다
+### 3) 파이썬에서 `bool`(boolean)은 `int`의 하위 타입이다
 - `True == 1`, `isinstance(True, int)`는 `True`다.
 - 출력 함수가 "정수면 `(integer) N`"이라고 판단한다면 `True`가 들어왔을 때 `(integer) True`가 찍힐 수 있다. EXISTS가 bool을 돌려주게 만들었다면 주의한다.
 
 ### 4) `dict` 없이 명령어 고르기
-- `if` / `elif` 연쇄. 명령어가 10개 정도면 충분히 읽힌다.
+- `if` / `elif`(else if) 연쇄. 명령어가 10개 정도면 충분히 읽힌다.
 - 내가 만든 `HashMap`에 "명령어 이름 → 처리 함수"를 넣는다. 파이썬 함수도 객체이므로 값으로 넣을 수 있다. 자료구조 재사용 연습이 된다.
 
 ---
@@ -62,8 +62,8 @@
 
 1. 해시맵의 값에 무엇을 넣을까? 지금은 값 문자열만 필요하지만, Step 5에서 "LRU 리스트의 노드"가, Step 7에서 "만료 시각"이 필요해진다. 해시맵 하나에 묶을까, 여러 개를 둘까?
 2. store의 각 메서드는 무엇을 돌려줄까? (예: `delete`는 bool? int?)
-3. 출력 계층은 결과의 **종류**를 어떻게 알까? 파이썬 타입(`str`, `int`, `None`, `list`)만으로 충분한가? `OK`와 `"OK"`는 어떻게 구분하나?
-4. 명령어 대소문자를 구분할까? (`set a 1`) 구분하지 않는다면 명령 이름(과 `maxmemory`, `memory` 같은 하위 인자)만 바꾸고 키·값은 그대로 둔다. 입력 줄 전체를 `upper()`하면 `set name alice`가 `NAME`/`ALICE`로 저장된다.
+3. 출력 계층은 결과의 **종류**를 어떻게 알까? 파이썬 타입(`str`(string), `int`, `None`, `list`)만으로 충분한가? `OK`와 `"OK"`는 어떻게 구분하나?
+4. 명령어 대소문자를 구분할까? (`set a 1`) 구분하지 않는다면 명령 이름(과 `maxmemory`(maximum memory), `memory` 같은 하위 인자)만 바꾸고 키·값은 그대로 둔다. 입력 줄 전체를 `upper()`하면 `set name alice`가 `NAME`/`ALICE`로 저장된다.
 5. `DEL a b c`처럼 키를 여러 개 주면? `KEYS *`처럼 인자를 주면? (decisions.md)
 6. 인자 개수 검사는 어느 계층이 할까?
 
@@ -125,4 +125,4 @@ store 계층 테스트(파이썬 값 비교)와 출력 문자열 테스트를 �
 - [ ] `OK`와 `"OK"`를 어떻게 구분했는지 설명할 수 있다
 - [ ] 만료 확인과 키 삭제를 한 곳에 모은 이유를 설명할 수 있다
 
-다음 단계: [Step 4. CLI](step4-cli.md)
+다음 단계: [Step 4. CLI(Command-Line Interface)](step4-cli.md)

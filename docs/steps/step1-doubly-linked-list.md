@@ -2,13 +2,13 @@
 
 > **미션 리마인더**
 > - 요구사항 4-1: 이중 연결 리스트를 직접 구현한다.
->   - 노드 필드: `prev`, `next`, `data`
+>   - 노드 필드: `prev`(previous), `next`, `data`
 >   - 메서드: `insert_front`, `insert_back`, `remove_front`, `remove_back`, `remove_node`, `move_to_front`
 >   - **모든 삽입·삭제·이동 연산은 O(1)**
 > - 이 리스트는 나중에 두 곳에서 다시 쓴다.
 >   - Step 2: 해시맵의 버킷 체인 (권장 사항)
->   - Step 5: LRU 순서 추적 (`move_to_front`가 여기서 핵심)
-> - 별도 파일로 분리, docstring 작성. 금지: `dict`, `set`, `collections.deque`
+>   - Step 5: LRU(Least Recently Used) 순서 추적 (`move_to_front`가 여기서 핵심)
+> - 별도 파일로 분리, docstring(documentation string) 작성. 금지: `dict`(dictionary), `set`, `collections.deque`(`deque` = double-ended queue)
 
 ---
 
@@ -53,7 +53,7 @@
   - 위치(노드)를 이미 알고 있다면 그 자리 삽입·삭제: 참조 몇 개만 바꾸면 되므로 O(1)
   - i번째 원소 찾기: 앞에서부터 따라가야 하므로 O(n)
 
-### 3) 단일 vs 이중
+### 3) 단일 vs(versus) 이중
 - **단일 연결 리스트**: 노드가 `next`만 가진다. 노드 X를 지우려면 X의 **앞 노드**의 `next`를 바꿔야 하는데, 앞 노드를 찾으려면 처음부터 훑어야 한다 → O(n).
 - **이중 연결 리스트**: 노드가 `prev`와 `next`를 모두 가진다. X에서 바로 앞·뒤 노드에 갈 수 있으므로 X 삭제가 O(1)이다.
 - 대가: 노드마다 참조 하나를 더 저장하고, 삽입·삭제마다 바꿔야 할 참조가 늘어난다.
@@ -109,7 +109,7 @@
 - `tail` 갱신 누락: `remove_back`이나 `insert_back`에서 head만 고치고 tail을 안 고친다.
 - `size` 갱신 누락, 또는 `move_to_front`에서 size를 늘렸다 줄였다 하다 틀린다.
 - 빠진 노드의 `prev`/`next`를 그대로 두어, 같은 노드를 두 번 지울 때 리스트가 망가진다.
-- 순회용 `__iter__`가 끝나지 않는다 (마지막 노드의 `next`가 다시 앞 노드를 가리키는 순환이 생긴 경우).
+- 순회용 `__iter__`(iterator)가 끝나지 않는다 (마지막 노드의 `next`가 다시 앞 노드를 가리키는 순환이 생긴 경우).
 - `collections.deque`를 쓴다 → 미션 위반.
 
 ---
@@ -127,7 +127,7 @@
 - `insert_back` 1, 2, 3 → 순회 결과 `[1, 2, 3]`
 - `move_to_front`를 맨 앞 / 가운데 / 맨 뒤 노드에 각각 → 순서와 size 확인, 불변식 확인
 - 같은 노드를 `remove_node` 두 번 → decisions.md에 정한 대로 동작하고 다른 노드는 멀쩡함
-- (선택) O(1) 실측: 원소 1,000개와 100,000개에서 `move_to_front` 1만 번 걸린 시간이 거의 같은지 `time.perf_counter()`로 잰다
+- (선택) O(1) 실측: 원소 1,000개와 100,000개에서 `move_to_front` 1만 번 걸린 시간이 거의 같은지 `time.perf_counter()`(`perf_counter` = performance counter)로 잰다
 
 ---
 

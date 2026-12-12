@@ -1,4 +1,4 @@
-# Step 4. CLI: REPL · 따옴표 파싱 · 에러 표준
+# Step 4. CLI(Command-Line Interface): REPL(Read-Eval-Print Loop) · 따옴표 파싱 · 에러 표준
 
 > **미션 리마인더**
 > - 요구사항 4-5 (CLI)
@@ -20,7 +20,7 @@
 
 - [ ] `python -m mini_redis`(또는 내가 정한 명령)로 REPL이 뜬다
 - [ ] `SET greeting "hello world"`에서 값이 `hello world` 하나로 들어간다
-- [ ] unknown command, wrong number of arguments 에러가 정확한 문구로 나온다. 정수 파싱 함수는 단위 테스트에서 정수 에러를 낸다 (명령 연결은 Step 5 CONFIG SET, Step 7 EXPIRE. OOM은 Step 5)
+- [ ] unknown command, wrong number of arguments 에러가 정확한 문구로 나온다. 정수 파싱 함수는 단위 테스트에서 정수 에러를 낸다 (명령 연결은 Step 5 CONFIG(configuration) SET, Step 7 EXPIRE. OOM(Out Of Memory)은 Step 5)
 - [ ] 에러가 나도 REPL이 종료되지 않는다
 - [ ] Ctrl+D(입력 끝), Ctrl+C(중단)에서 traceback 없이 처리된다
 - [ ] 파서가 REPL과 분리된 함수라서 단독으로 테스트된다
@@ -32,23 +32,23 @@
 ### 자가 진단 질문
 1. `"a  b".split()`과 `"a  b".split(" ")`의 결과는 각각?
 2. `input()`은 사용자가 Ctrl+D를 누르면 어떻게 되나?
-3. `int("1_000")`, `int(" 12 ")`, `int("+5")`는 각각 에러인가?
+3. `int("1_000")`(`int` = integer), `int(" 12 ")`, `int("+5")`는 각각 에러인가?
 4. 한 글자씩 읽으며 따옴표 안·밖을 구분하는 코드를 그려 볼 수 있는가?
 
 ### 1) REPL
 - Read(읽기) → Eval(실행) → Print(출력) → Loop(반복). 사용자가 한 줄 입력하면 즉시 결과를 보여 주는 대화형 실행 환경이다.
-- 용어 기원: Lisp 언어에서 대화형 실행기를 `(loop (print (eval (read))))`라는 한 줄로 만들 수 있었는데, 이 네 함수 이름을 그대로 딴 것이다. 파이썬을 그냥 `python`으로 켰을 때 나오는 `>>>`도 REPL이다.
+- 용어 기원: Lisp 언어에서 대화형 실행기를 `(loop (print (eval (read))))`(`eval` = evaluate)라는 한 줄로 만들 수 있었는데, 이 네 함수 이름을 그대로 딴 것이다. 파이썬을 그냥 `python`으로 켰을 때 나오는 `>>>`도 REPL이다.
 
 ### 2) 입력 받기와 종료 신호
 - `input("mini-redis> ")`는 프롬프트를 찍고 한 줄을 읽는다 (줄바꿈 문자는 빠진다).
-- 입력이 끝나면(터미널에서 Ctrl+D, 파일·파이프 입력의 끝) `EOFError` 예외가 난다.
+- 입력이 끝나면(터미널에서 Ctrl+D, 파일·파이프 입력의 끝) `EOFError`(End Of File Error) 예외가 난다.
 - Ctrl+C를 누르면 `KeyboardInterrupt` 예외가 난다.
 - 둘 다 잡지 않으면 traceback이 화면에 찍히며 종료된다.
 
 ### 3) 토큰화와 파싱
 - **토큰화(tokenize)**: 입력 문자열을 의미 있는 조각(토큰) 목록으로 자르는 것. `SET a "x y"` → `["SET", "a", "x y"]`.
 - **파싱(parse)**: 토큰 목록에서 구조와 의미를 해석하는 것 (어떤 명령인지, 인자가 몇 개인지).
-- `str.split()`은 공백으로만 자르므로 `"x y"`를 두 토큰으로 나눠 버린다. 따옴표를 처리하려면 직접 토큰화해야 한다.
+- `str.split()`(`str` = string)은 공백으로만 자르므로 `"x y"`를 두 토큰으로 나눠 버린다. 따옴표를 처리하려면 직접 토큰화해야 한다.
 - 용어 기원: parse는 라틴어 *pars orationis*(품사, part of speech)에서 왔다. 원래 문법 시간에 문장을 품사 단위로 나눠 분석하는 일을 뜻했다. token은 "표시, 증표"라는 뜻으로, 컴파일러 분야에서 "의미를 가진 최소 단위"를 가리키게 되었다.
 
 ### 4) 유한 상태 기계 (finite state machine)
@@ -63,9 +63,9 @@
 - `int("1_000")` → 1000 (Python 3.6부터 숫자 사이 밑줄 허용)
 - `int("٣")` → 3 (아라비아-인도 숫자 ٣도 10진 숫자로 인정)
 - `"²".isdigit()`은 `True`인데 `int("²")`는 `ValueError`
-- 실제 Redis는 이런 입력 대부분을 정수로 받지 않는다. 얼마나 엄격하게 할지 decisions.md에 정한다.
+- 실제 Redis(REmote DIctionary Server)는 이런 입력 대부분을 정수로 받지 않는다. 얼마나 엄격하게 할지 decisions.md에 정한다.
 - 반대로 `isdigit()`으로 검사하면 `"-1"`이 거부되어 `EXPIRE a -1`(즉시 만료)이 정수 에러가 되고, `"²"`는 검사를 통과한 뒤 `int()`에서 `ValueError`로 터진다.
-- "정수가 아님"(정수 에러)과 "정수지만 허용 범위 밖"(예: `CONFIG SET maxmemory -5`)을 구분해서 생각한다.
+- "정수가 아님"(정수 에러)과 "정수지만 허용 범위 밖"(예: `CONFIG SET maxmemory -5`(`maxmemory` = maximum memory))을 구분해서 생각한다.
 - "out of range": 파이썬 정수는 크기 제한이 없지만 Redis는 64비트 부호 있는 정수 범위를 쓴다. 범위 검사를 할지 정한다.
 
 ### 6) 예외로 에러 전달하기
@@ -82,7 +82,7 @@
 3. 단어 중간의 따옴표 `ab"cd"`는?
 4. 값 안에 큰따옴표를 넣는 방법(이스케이프 `\"`)을 지원할까? (선택)
 5. 빈 줄이나 공백만 있는 줄에는 무엇을 출력할까?
-6. 에러 문구의 `'<cmd>'`에는 사용자가 입력한 그대로(`'get'`)를 넣을까, 대문자(`'GET'`)로 넣을까? 미션 예시는 `GET`을 입력해 `'GET'`이 나온 것이라 어느 쪽인지 알 수 없다.
+6. 에러 문구의 `'<cmd>'`(`cmd` = command)에는 사용자가 입력한 그대로(`'get'`)를 넣을까, 대문자(`'GET'`)로 넣을까? 미션 예시는 `GET`을 입력해 `'GET'`이 나온 것이라 어느 쪽인지 알 수 없다.
 7. `exit`, `quit`는 대소문자를 구분할까?
 8. 명령어별 인자 개수 규칙을 어디에 모아 둘까?
 
@@ -101,13 +101,13 @@
 
 - `""`를 빈 값으로 받으려면 "현재 토큰이 비어 있다"와 "토큰이 아직 시작되지 않았다"를 구분해야 한다. 플래그가 하나 더 필요한지 생각해 본다.
 - REPL 루프의 한 바퀴: 프롬프트 출력·입력 → (빈 줄이면 다음 바퀴) → 종료 명령 확인 → 토큰화 → 실행 → 출력. 예외 처리는 **루프 안쪽**에 두어야 에러가 나도 다음 바퀴로 간다. `EOFError`·`KeyboardInterrupt`는 어디서 잡아야 할지 따로 생각한다.
-- 참고: 표준 라이브러리 `shlex.split()`도 따옴표를 처리한다. 써도 미션 위반은 아니지만 작은따옴표·역슬래시 규칙이 섞여 있어 동작을 정확히 알고 써야 하고, 직접 만들어 보는 것이 학습 효과가 크다. 고른 쪽을 decisions.md에 적는다.
+- 참고: 표준 라이브러리 `shlex.split()`(`shlex` = shell lexer)도 따옴표를 처리한다. 써도 미션 위반은 아니지만 작은따옴표·역슬래시 규칙이 섞여 있어 동작을 정확히 알고 써야 하고, 직접 만들어 보는 것이 학습 효과가 크다. 고른 쪽을 decisions.md에 적는다.
 </details>
 
 <details>
 <summary>힌트 3: 명령 테이블</summary>
 
-명령마다 "이름, 받는 인자 개수, 처리 함수"를 한 줄로 정의하고, 인자 개수 검사를 공통 코드 한 곳에서 하면 명령을 추가할 때 실수가 줄어든다. 이 테이블을 `dict` 없이 만들려면? (Step 3의 사전 지식 4번)
+명령마다 "이름, 받는 인자 개수, 처리 함수"를 한 줄로 정의하고, 인자 개수 검사를 공통 코드 한 곳에서 하면 명령을 추가할 때 실수가 줄어든다. 이 테이블을 `dict`(dictionary) 없이 만들려면? (Step 3의 사전 지식 4번)
 </details>
 
 ---
@@ -116,7 +116,7 @@
 
 - 예외 하나에 REPL 전체가 종료된다 (try가 루프 바깥에 있음).
 - Ctrl+D에서 traceback이 찍힌다.
-- 에러 문구 오타: `wrong number of argument` (s 빠짐), 작은따옴표 위치, `ERR` 누락. → 치트시트에서 복사한다.
+- 에러 문구 오타: `wrong number of argument` (s 빠짐), 작은따옴표 위치, `ERR`(error) 누락. → 치트시트에서 복사한다.
 - `split()`으로 잘라서 `"hello world"`가 두 토큰이 된다.
 - 따옴표까지 값에 저장해서 `GET`이 `""Alice""`처럼 찍히고 used_memory도 틀린다.
 - `int()`의 관대함 때문에 `EXPIRE a 1_0`이 10초로 설정된다 (decisions.md에 정한 정책과 다르다면 버그).
@@ -144,7 +144,7 @@ printf 'SET a "x y"\nGET a\nHELLO\nGET\nexit\n' | python -m mini_redis
 ```
 - 기대 출력을 파일로 저장해 두고 매번 비교하면 회귀(regression, 고친 기능이 다시 깨지는 것)를 잡는다.
 - 파이프 입력에서는 프롬프트 뒤에 줄바꿈이 없어 출력이 한 줄에 붙어 보일 수 있다. 비교할 때 이 점을 고려한다.
-- 입력 끝(EOF)에서 traceback 없이 끝나는지도 같은 방법으로 확인한다 (`exit` 줄을 빼고 실행).
+- 입력 끝(EOF, End Of File)에서 traceback 없이 끝나는지도 같은 방법으로 확인한다 (`exit` 줄을 빼고 실행).
 
 ---
 
@@ -154,4 +154,4 @@ printf 'SET a "x y"\nGET a\nHELLO\nGET\nexit\n' | python -m mini_redis
 - [ ] 에러를 예외로 전달하고 루프에서 잡는 구조를 설명할 수 있다
 - [ ] `EOFError`와 `KeyboardInterrupt`가 언제 발생하는지 말할 수 있다
 
-다음 단계: [Step 5. 메모리 관리 + LRU](step5-memory-and-lru.md)
+다음 단계: [Step 5. 메모리 관리 + LRU(Least Recently Used)](step5-memory-and-lru.md)

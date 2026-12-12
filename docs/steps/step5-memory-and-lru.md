@@ -1,13 +1,13 @@
-# Step 5. 메모리 관리 + LRU 자동 제거
+# Step 5. 메모리 관리 + LRU(Least Recently Used) 자동 제거
 
 > **미션 리마인더**
 > - 요구사항 4-3
->   - `CONFIG SET maxmemory <bytes>`: 0 이상 정수, **0 = 무제한**, 성공 시 `OK`, 정수 아니면 `(error) ERR value is not an integer or out of range`
->   - `INFO memory`: 최소 `used_memory:<n>`, `maxmemory:<n>`, `evicted_keys:<n>` 출력
->   - `used_memory = Σ( len(utf8(key)) + len(utf8(value)) )` (자료구조 오버헤드 제외)
+>   - `CONFIG SET maxmemory <bytes>`(`CONFIG` = configuration, `maxmemory` = maximum memory): 0 이상 정수, **0 = 무제한**, 성공 시 `OK`, 정수 아니면 `(error) ERR value is not an integer or out of range`(`ERR` = error)
+>   - `INFO memory`(`INFO` = information): 최소 `used_memory:<n>`, `maxmemory:<n>`, `evicted_keys:<n>` 출력
+>   - `used_memory = Σ( len(utf8(key)) + len(utf8(value)) )`(`len` = length, `utf8` = Unicode Transformation Format - 8-bit) (자료구조 오버헤드 제외)
 >   - `maxmemory > 0`이고 **SET 이후** `used_memory > maxmemory`면 `used_memory ≤ maxmemory`가 될 때까지 **LRU 키부터 제거**, 제거 수는 `evicted_keys`에 누적
->   - **maxmemory > 0일 때, 단일 엔트리(키+값)가 maxmemory보다 크면 저장하지 않고** `(error) OOM command not allowed when used_memory > 'maxmemory'`
-> - 요구사항 2: SET 성공, GET 성공 시 LRU 갱신. GET 실패(없음·만료) 시 갱신 없음. DEL은 LRU 구조에서도 제거.
+>   - **maxmemory > 0일 때, 단일 엔트리(키+값)가 maxmemory보다 크면 저장하지 않고** `(error) OOM command not allowed when used_memory > 'maxmemory'`(`OOM` = Out Of Memory)
+> - 요구사항 2: SET 성공, GET 성공 시 LRU 갱신. GET 실패(없음·만료) 시 갱신 없음. DEL(delete)은 LRU 구조에서도 제거.
 > - 과제 목표 2: 이중 연결 리스트 + 해시맵으로 **O(1) LRU 추적**이 가능한 이유
 > - 과제 목표 4: 메모리 제한 환경에서 LRU로 제거하는 **전체 흐름 (used_memory 갱신 포함)**
 
@@ -15,7 +15,7 @@
 
 ## 이 단계의 완료 조건
 
-- [ ] used_memory가 UTF-8 바이트 기준으로 계산되고, SET·덮어쓰기·DEL·제거마다 갱신된다
+- [ ] used_memory가 UTF-8(Unicode Transformation Format - 8-bit) 바이트 기준으로 계산되고, SET·덮어쓰기·DEL·제거마다 갱신된다
 - [ ] SET 성공, GET 성공 때 해당 키가 "가장 최근 사용"이 된다 (O(1))
 - [ ] 한도를 넘으면 LRU 키부터 제거되고 `evicted_keys`가 늘어난다
 - [ ] 단일 엔트리 OOM일 때 **아무 키도 지워지지 않고** 에러가 나온다
@@ -28,20 +28,20 @@
 
 ### 자가 진단 질문
 1. `len("가")`와 `len("가".encode("utf-8"))`는 각각?
-2. 캐시 제거 정책 LRU, LFU, FIFO의 차이는?
+2. 캐시 제거 정책 LRU, LFU(Least Frequently Used), FIFO(First In, First Out)의 차이는?
 3. 해시맵만 있으면 "가장 오래 안 쓴 키 찾기"가 왜 O(1)이 아닌가?
 4. 연결 리스트만 있으면 "키 X를 맨 앞으로"가 왜 O(1)이 아닌가?
 5. 미션 예시에서 `used_memory:22`가 나오는 계산을 손으로 할 수 있는가?
 
-### 1) 문자 수 vs UTF-8 바이트 수
-- 파이썬 `str`의 `len()`은 **문자(코드 포인트) 수**다. 미션 공식은 **UTF-8로 인코딩한 바이트 수**를 요구한다.
+### 1) 문자 수 vs(versus) UTF-8 바이트 수
+- 파이썬 `str`(string)의 `len()`은 **문자(코드 포인트) 수**다. 미션 공식은 **UTF-8로 인코딩한 바이트 수**를 요구한다.
 - UTF-8은 문자마다 1~4바이트를 쓴다: 영문·숫자 1바이트, 한글 3바이트, 이모지 대부분 4바이트.
 - `"가".encode("utf-8")`는 바이트열(`bytes`)을 돌려주고, 그 `len()`이 바이트 수다.
-- 용어 기원: UTF-8은 Unicode Transformation Format – 8-bit의 약자다. 1992년 켄 톰프슨(Ken Thompson)과 롭 파이크(Rob Pike)가 설계했다. 영문(ASCII) 문자는 1바이트 그대로 두어 기존 ASCII 파일과 호환되게 만든 것이 핵심이다.
+- 용어 기원: UTF-8은 Unicode Transformation Format – 8-bit의 약자다. 1992년 켄 톰프슨(Ken Thompson)과 롭 파이크(Rob Pike)가 설계했다. 영문(ASCII, American Standard Code for Information Interchange) 문자는 1바이트 그대로 두어 기존 ASCII 파일과 호환되게 만든 것이 핵심이다.
 
 ### 2) 캐시와 제거 정책
-- **캐시(cache)**: 자주 쓰는 데이터를 빠른 저장소에 복사해 두는 것. Redis는 메모리에 데이터를 두기 때문에 빠르고, 그래서 캐시로 많이 쓰인다.
-  - 용어 기원: 프랑스어 *cacher*(숨기다)에서 왔다. 1960년대 IBM이 CPU와 주기억장치 사이의 고속 버퍼 메모리에 이 이름을 붙이면서 컴퓨터 용어가 되었다.
+- **캐시(cache)**: 자주 쓰는 데이터를 빠른 저장소에 복사해 두는 것. Redis(REmote DIctionary Server)는 메모리에 데이터를 두기 때문에 빠르고, 그래서 캐시로 많이 쓰인다.
+  - 용어 기원: 프랑스어 *cacher*(숨기다)에서 왔다. 1960년대 IBM(International Business Machines)이 CPU(Central Processing Unit)와 주기억장치 사이의 고속 버퍼 메모리에 이 이름을 붙이면서 컴퓨터 용어가 되었다.
 - **제거(eviction)**: 메모리가 가득 찼을 때 정책에 따라 키를 내보내는 것.
   - 용어 기원: 법률 용어로 "임차인을 퇴거시키는 것"이다.
 - 정책 비교
@@ -73,7 +73,7 @@
 ## 설계 질문
 
 1. LRU 리스트의 어느 끝을 "가장 최근"으로 할까? (미션 메서드 이름 `move_to_front`가 힌트다.)
-2. SET, GET 외에 EXISTS, EXPIRE, TTL도 "사용"으로 볼까? 미션은 SET·GET만 명시한다. (decisions.md)
+2. SET, GET 외에 EXISTS, EXPIRE, TTL(Time To Live)도 "사용"으로 볼까? 미션은 SET·GET만 명시한다. (decisions.md)
 3. 덮어쓰기 SET에서 used_memory는 어떻게 바뀌어야 하나?
 4. **OOM 검사를 언제 할까?** 저장 전? 저장 후? 제거 반복 후?
 5. 기존 키를 덮어쓰는 SET이 OOM이면 기존 값은 그대로 남아야 할까? (decisions.md)
