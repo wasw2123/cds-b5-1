@@ -5,26 +5,27 @@
 
 ## 지금 위치
 
-- 현재 단계: Step 0
-- 다음에 할 일:
-- 막힌 점:
+- 현재 단계: Step 1 (이중 연결 리스트) — 설계 결정 완료 (리스트는 `data` 하나만 둔 범용 부품(`TypeVar`/`Generic`), `remove_node`는 노드를 받음, `insert_*`는 새 노드 반환, 순회는 노드를 내줌, 빈 리스트 `remove_*`는 `None`, 이미 빠진 노드 재삭제는 에러, 빠진 노드 `prev`/`next`는 비움, 양 끝은 더미 노드. 나중 단계용: 해시맵 체인 노드 = 키+값 엔트리, LRU 노드 = 키만, 값은 해시맵 엔트리에만). 더미 노드는 데이터 노드와 다른 클래스로, `prev`/`next`만 가진 공통 부모를 둠, 순회는 데이터 노드인지(`isinstance`)로 판단. 타입 검사기는 쓰지 않음. 제네릭 문법은 (A) `TypeVar` + `Generic`(예전에 써 본 방식, 3.8에서도 동작)
+- 다음에 할 일: 테스트 작성 (구현 완료: 노드, 삽입, 삭제, `move_to_front`, `__iter__` 순회. 리스트에 없는 노드는 `DLLError`, 순회는 다음 노드를 `yield` 전에 저장해 순회 중 삭제 가능)
+- 막힌 점: 없음 (자가 진단의 시간 복잡도 부분은 설명 듣고 이해함)
+- 마지막 갱신: 2026-12-13 (Claude가 대화 기준으로 갱신)
 
 ---
 
 ## 단계별 체크리스트
 
 ### Step 0. 준비 → [가이드](steps/step0-setup.md)
-- [ ] 폴더 구조 결정
-- [ ] 실행 명령, 테스트 명령 확인
-- [ ] git 저장소 만들고 첫 커밋
-- [ ] 3.8 호환 정책 결정 (decisions.md)
-- [ ] 테스트 도구 선택 (decisions.md)
+- [x] 폴더 구조 결정 — `mini_redis/` 패키지(하이픈 → 밑줄로 수정), `tests/`
+- [x] 실행 명령, 테스트 명령 확인 — 실행 `python -m mini_redis`(`main.py` 삭제), 테스트 `uv run pytest` + `tests/__init__.py` (테스트 1개 `1 passed` 확인은 생략)
+- [x] git 저장소 만들고 첫 커밋 — 브랜치·PR 없이 `main`에 커밋하기로 함
+- [ ] 3.8 호환 정책 결정 — 보류. 지금은 `requires-python = ">=3.14.11"` (decisions.md는 나중에 Claude가 모아서 기록)
+- [x] 테스트 도구 선택 — pytest 9.2.0 (`uv add --dev pytest`)
 
 ### Step 1. 이중 연결 리스트 → [가이드](steps/step1-doubly-linked-list.md)
-- [ ] 노드 (`prev`(previous), `next`, `data`)
-- [ ] `insert_front`, `insert_back`
-- [ ] `remove_front`, `remove_back`
-- [ ] `remove_node`, `move_to_front`
+- [x] 노드 (`prev`(previous), `next`, `data`)
+- [x] `insert_front`, `insert_back`
+- [x] `remove_front`, `remove_back`
+- [x] `remove_node`, `move_to_front`
 - [ ] 테스트 (정방향·역방향 순회 일치 포함)
 - [ ] 셀프 체크 질문 답변
 
@@ -129,4 +130,10 @@
 
 | 날짜 | 단계 | 배운 점 | 다음에 다르게 할 것 |
 |---|---|---|---|
-| | | | |
+| 2026-12-13 | 0 | `python -m 패키지`는 현재 작업 폴더를, `python 경로/파일.py`는 그 파일의 폴더를 `sys.path` 맨 앞에 넣는다. 실행 방식이 import 성공 여부를 정한다 | |
+| 2026-12-13 | 0 | 패키지 폴더 이름에 `-`를 쓰면 `python -m`은 되지만 `import` 문은 `SyntaxError`. import할 이름은 식별자 규칙(영문자·숫자·`_`) | |
+| 2026-12-13 | 0 | `pytest` 명령은 테스트 파일 위로 `__init__.py`가 없는 첫 폴더를 `sys.path`에 넣는다. `tests/__init__.py`가 있어야 루트가 들어가 `import mini_redis`가 된다 (`python -m pytest`는 없어도 됨) | |
+| 2026-12-13 | 0 | `collected 0 items`·`no tests ran`은 에러가 아니어서 놓치기 쉽다. 실행된 테스트 개수를 확인한다 | |
+| 2026-12-13 | 0 | 3.13까지는 타입 힌트를 정의 시점에 평가(3.8의 `list[int]` → `TypeError`), 3.14부터는 PEP 649로 나중에 평가 | |
+| 2026-12-13 | 1 | 파이썬 `list`는 동적 배열: `append`는 저장된 길이로 끝 위치를 알아 O(1)(분할 상환), `insert(0, x)`는 원소 n개를 한 칸씩 옮겨야 해서 O(n). 비용은 자리 찾기가 아니라 자리 만들기 | |
+| 2026-12-13 | 1 | O(n)은 원소 10배 → 시간 약 10배(차이가 아니라 비율), O(1)은 원소 수와 관계없이 단계 수 일정 | |
