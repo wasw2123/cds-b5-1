@@ -112,13 +112,13 @@ class DoublyLinkedList(Generic[T]):
         node.prev, node.next = self.head, self.head.next
         self.head.next.prev, self.head.next = node, node
 
-    def __iter__(self) -> Iterator[DataNode]:
+    def __iter__(self) -> Iterator[DataNode[T]]:
         """
         노드를 순환하며 하나씩 반환합니다.
         시간 복잡도 n
         """
         node = self.head.next
-        while isinstance(node, DataNode[T]):
+        while isinstance(node, DataNode):
             next_node = node.next
             yield node
             node = next_node
