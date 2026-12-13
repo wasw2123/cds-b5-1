@@ -1,7 +1,12 @@
 [project]
 name = "cds-b5-1"
 version = "0.1.0"
-description = "Add your description here"
+description = "redis를 구현하면서 자료구조를 공부하는 미션"
 readme = "README.md"
 requires-python = ">=3.14.11"
 dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

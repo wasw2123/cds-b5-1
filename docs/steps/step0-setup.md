@@ -40,7 +40,7 @@
 ### 3) Python 3.8 호환
 내 컴퓨터 파이썬은 더 최신일 수 있다 (`python3 --version`으로 확인). 최신 기능을 쓰면 내 컴퓨터에서는 되는데 3.8에서는 에러가 난다. 에러가 나는 시점이 기능마다 다르다.
 - `match`, `class Node[T]:`: 파일을 읽는 순간 `SyntaxError`
-- `list[int]`, `int | None`: 함수·클래스를 정의하는 시점에 `TypeError` (타입 힌트도 정의할 때 평가되기 때문)
+- `list[int]`, `int | None`: 함수·클래스를 정의하는 시점에 `TypeError` (3.13까지는 타입 힌트도 정의할 때 평가되기 때문. 3.14부터는 PEP 649에 따라 타입 힌트를 처음 꺼내 쓸 때 평가하므로, 3.14 개발 환경에서는 타입 힌트 실수가 정의 시점에 드러나지 않는다)
 - `str.removeprefix()`(`str` = string): 그 줄이 실행될 때 `AttributeError`
 - `typing.Self`: import할 때 `ImportError`
 
