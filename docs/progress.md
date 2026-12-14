@@ -5,10 +5,10 @@
 
 ## 지금 위치
 
-- 현재 단계: Step 1 (이중 연결 리스트) — 설계 결정 완료 (리스트는 `data` 하나만 둔 범용 부품(`TypeVar`/`Generic`), `remove_node`는 노드를 받음, `insert_*`는 새 노드 반환, 순회는 노드를 내줌, 빈 리스트 `remove_*`는 `None`, 이미 빠진 노드 재삭제는 에러, 빠진 노드 `prev`/`next`는 비움, 양 끝은 더미 노드. 나중 단계용: 해시맵 체인 노드 = 키+값 엔트리, LRU 노드 = 키만, 값은 해시맵 엔트리에만). 더미 노드는 데이터 노드와 다른 클래스로, `prev`/`next`만 가진 공통 부모를 둠, 순회는 데이터 노드인지(`isinstance`)로 판단. 타입 검사기는 쓰지 않음. 제네릭 문법은 (A) `TypeVar` + `Generic`(예전에 써 본 방식, 3.8에서도 동작)
-- 다음에 할 일: Step 1 구현·테스트 완료 (리스트에 없는 노드는 `DLLError`, 순회는 다음 노드를 `yield` 전에 저장해 순회 중 삭제 가능). 작성된 테스트 검토
+- 현재 단계: Step 2 (해시맵) — 구현·테스트·분포 측정 완료. 정한 것: 키는 문자열만, 엔트리 = 키 + 값(값 타입은 제네릭 `V`), 초기 버킷 8개(2의 거듭제곱), 적재율 검사는 삽입 후(정확히 0.75는 확장 안 함), `keys()`는 파이썬 `list` 반환, 버킷은 처음 쓸 때 체인 생성(메모리), 없는 키 `get`은 `None` 반환(`(nil)` 출력은 CLI(Command-Line Interface) 쪽에서), `remove`는 지운 값을 반환(없으면 `None`, `DEL`의 1/0과 used_memory 계산에 씀)
+- 다음에 할 일: 측정값을 explanations.md 목표 1에 직접 정리 (`user:1`~`user:10000`: 가장 긴 체인 4, 빈 버킷 10250 / 영어 단어 1만 개: 6, 8890(무작위 기대값 8899) / 문자 코드 합 해시는 각각 615·16293, 42·15501). (Step 2: 타입 힌트 pyright strict 통과, docstring 정리, 버킷이 없을 때 `_insert`/`_change`는 `HashMapError`, 테스트 42개 통과) (Step 1 완료: 구현 + 테스트 29개 통과, 타입 힌트 정리. 리스트에 없는 노드는 `DLLError`, 순회는 다음 노드를 `yield` 전에 저장)
 - 막힌 점: 없음 (자가 진단의 시간 복잡도 부분은 설명 듣고 이해함)
-- 마지막 갱신: 2026-12-13 (Claude가 대화 기준으로 갱신)
+- 마지막 갱신: 2026-12-15 (Claude가 대화 기준으로 갱신)
 
 ---
 
@@ -27,14 +27,14 @@
 - [x] `remove_front`, `remove_back`
 - [x] `remove_node`, `move_to_front`
 - [x] 테스트 (정방향·역방향 순회 일치 포함) — 29개. `test_insert_front`는 직접 작성, 나머지는 Claude가 작성
-- [ ] 셀프 체크 질문 답변
+- [ ] 셀프 체크 질문 답변 (생략)
 
 ### Step 2. 해시맵 → [가이드](steps/step2-hashmap.md)
-- [ ] 직접 설계한 해시 함수
-- [ ] 체이닝 (`put`, `get`, `remove`, `contains`, `keys`, `size`)
-- [ ] 로드 팩터 0.75 초과 시 2배 확장
-- [ ] 테스트 (강제 충돌, 확장 경계, 확장 후 전체 조회)
-- [ ] 해시 분포 측정 (explanations.md 목표 1용)
+- [x] 직접 설계한 해시 함수
+- [x] 체이닝 (`put`, `get`, `remove`, `contains`, `keys`, `size`)
+- [x] 로드 팩터 0.75 초과 시 2배 확장
+- [x] 테스트 (강제 충돌, 확장 경계, 확장 후 전체 조회) — 42개. Claude가 작성
+- [x] 해시 분포 측정 (explanations.md 목표 1용) — `scripts/measure_hash.py`, Claude가 작성
 - [ ] 셀프 체크 질문 답변
 
 ### Step 3. 저장소 + String 명령어 → [가이드](steps/step3-store-and-string-commands.md)
