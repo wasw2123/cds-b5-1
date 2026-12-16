@@ -1,7 +1,7 @@
 from mini_redis.reply import Reply, ReplyType
 
 
-def formatter(reply: Reply) -> str:
+def make_msg(reply: Reply) -> str:
     """
     응답 객체를 받아 화면에 출력할 문자열을 반환합니다.
     STATUS는 OK, BULK는 "밸류", NIL은 (nil), INTEGER는 (integer) N,
