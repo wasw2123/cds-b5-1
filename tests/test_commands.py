@@ -7,7 +7,7 @@ from mini_redis.commands import (
     WRONG_ARGS,
     Command,
 )
-from mini_redis.formatter import formatter
+from mini_redis.formatter import make_msg
 from mini_redis.reply import Reply, ReplyType
 
 
@@ -207,7 +207,7 @@ def test_commands_have_separate_stores() -> None:
 
 
 def run(cmd: Command, *tokens: str) -> str:
-    return formatter(cmd.execute(list(tokens)))
+    return make_msg(cmd.execute(list(tokens)))
 
 
 def test_screen_output_scenario(cmd: Command) -> None:
